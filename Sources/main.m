@@ -19,7 +19,7 @@
 // [setting] rate: how often to check window positions, in checks per second.
 // Lower uses less CPU, but borders lag behind moved/resized/clicked windows by
 // up to 1/rate seconds.
-static const double kRateDefault = 2.0, kRateMin = 0.2, kRateMax = 60.0;
+static const double kRateDefault = 5.0, kRateMin = 0.2, kRateMax = 60.0;
 // [setting] thickness: border thickness as a percent of the screen the window
 // is on: left/right edges use the screen width, top/bottom the screen height.
 static const double kThicknessDefault = 0.5, kThicknessMax = 5.0;
@@ -135,6 +135,36 @@ static NSColor *OklchColor(double L, double C, double hueDeg) {
                                green:SRGBEncode(rgb[1])
                                 blue:SRGBEncode(rgb[2])
                                alpha:1.0];
+}
+
+#pragma mark - Menu-bar icon
+
+// A tiny window: white inside, a green outline (gray when borders are off),
+// and rows of black dots standing in for text.
+static NSImage *MenuBarIcon(BOOL on) {
+    NSImage *img = [NSImage imageWithSize:NSMakeSize(20, 16) flipped:YES
+                           drawingHandler:^BOOL(NSRect r) {
+        NSRect box = NSInsetRect(r, 1.5, 1.5);
+        NSBezierPath *outline = [NSBezierPath bezierPathWithRoundedRect:box xRadius:3 yRadius:3];
+        [[NSColor whiteColor] setFill];
+        [outline fill];
+        [(on ? [NSColor systemGreenColor] : [NSColor systemGrayColor]) setStroke];
+        outline.lineWidth = 2;
+        [outline stroke];
+        // Three "lines of text" of different lengths, as dots.
+        [[NSColor blackColor] setFill];
+        const int dotsPerRow[] = { 5, 4, 3 };
+        for (int row = 0; row < 3; row++) {
+            CGFloat y = 5 + row * 3;
+            for (int i = 0; i < dotsPerRow[row]; i++) {
+                CGFloat x = 5 + i * 2.5;
+                [[NSBezierPath bezierPathWithOvalInRect:NSMakeRect(x - 0.75, y - 0.75, 1.5, 1.5)] fill];
+            }
+        }
+        return YES;
+    }];
+    img.template = NO; // keep the colors; don't let macOS recolor it
+    return img;
 }
 
 #pragma mark - Border view
@@ -287,7 +317,7 @@ static void BuildCandidates(void) {
 
 - (void)setupMenu {
     self.statusItem = [[NSStatusBar systemStatusBar] statusItemWithLength:NSVariableStatusItemLength];
-    self.statusItem.button.title = @"⬜"; // white square
+    self.statusItem.button.image = MenuBarIcon(YES);
     NSMenu *menu = [[NSMenu alloc] init];
     [menu addItemWithTitle:@"Borders On/Off" action:@selector(toggle:) keyEquivalent:@""];
     [menu addItemWithTitle:@"Reload Colors" action:@selector(reloadColors:) keyEquivalent:@""];
@@ -346,7 +376,7 @@ static void BuildCandidates(void) {
 - (void)toggle:(id)sender {
     self.enabled = !self.enabled;
     if (!self.enabled) [self clearOverlays];
-    self.statusItem.button.title = self.enabled ? @"⬜" : @"□";
+    self.statusItem.button.image = MenuBarIcon(self.enabled);
 }
 
 - (void)reloadColors:(id)sender {

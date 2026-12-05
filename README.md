@@ -63,7 +63,7 @@ Run `WindowBorder.app/Contents/MacOS/WindowBorder --help` for a summary
 | Setting | Default | Meaning |
 |---|---|---|
 | `thickness` | 0.5 | Border thickness, percent of the screen (side edges: width; top/bottom: height). 0 to 5 |
-| `rate` | 2 | Window checks per second. Lower uses less CPU; borders lag up to 1/rate s. 0.2 to 60 |
+| `rate` | 5 | Window checks per second. Lower uses less CPU; borders lag up to 1/rate s. 0.2 to 60 |
 | `minWidth`, `minHeight` | 80, 60 | Windows smaller than this (points) get no border |
 | `skipApps` | none | App names never to outline, on top of the built-in list (Dock, Spotlight, …) |
 
@@ -111,7 +111,7 @@ Keys are the app names as macOS reports them; values are hex colors. Then pick
   size, drawing a rounded-rect stroke in the app's color.
 - Each overlay is ordered just above its target window, so the borders layer the
   same way your windows do.
-- A light timer (2 checks per second, `kChecksPerSecond`) keeps the outlines following moves and resizes.
+- A light timer (5 checks per second by default, the `rate` setting) keeps the outlines following moves and resizes.
 
 ## Limitations
 
