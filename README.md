@@ -2,6 +2,8 @@
 
 ![window-border — each app gets its own outline color](assets/demo.png)
 
+This app was forked from https://github.com/crazyathlete220-stack/window-border/
+
 A tiny macOS menu-bar app that draws a **colored outline around every window**,
 with **one stable color per app** — so when you have a dozen windows open you can
 tell at a glance which is which.
