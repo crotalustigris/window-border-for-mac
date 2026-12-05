@@ -2,7 +2,7 @@ APP := window-border
 SRC := Sources/main.m
 BUNDLE := WindowBorder.app
 
-.PHONY: all app clean run
+.PHONY: all app clean run install
 
 all: $(APP)
 

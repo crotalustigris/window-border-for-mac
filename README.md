@@ -48,8 +48,41 @@ From the menu bar icon:
 
 - **Borders On/Off** — toggle the outlines
 - **Reload Colors** — re-read your color config
+- **Use Any Shade** — on (default): apps not in your config get a color anywhere on the color wheel, picked from their name; off: one of 12 fixed colors
+- **Separate Colors per Space** — on (default, with Use Any Shade): apps in the same space get colors picked to look as different as possible from each other; an app can have a different color in each space
 - **Open at Login** — start automatically when you log in
 - **Quit**
+
+## Settings
+
+Run `WindowBorder.app/Contents/MacOS/WindowBorder --help` for a summary
+(or `open -n WindowBorder.app --args --help` to see it in a dialog).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `thickness` | 0.5 | Border thickness, percent of the screen (side edges: width; top/bottom: height). 0 to 5 |
+| `rate` | 2 | Window checks per second. Lower uses less CPU; borders lag up to 1/rate s. 0.2 to 60 |
+| `minWidth`, `minHeight` | 80, 60 | Windows smaller than this (points) get no border |
+| `skipApps` | none | App names never to outline, on top of the built-in list (Dock, Spotlight, …) |
+
+For one run, pass them on the command line (quit the app first, or `open`
+just brings up the running copy):
+
+```sh
+open WindowBorder.app --args -thickness 0.8 -rate 4 -skipApps '("ChatGPT", "Notes")'
+```
+
+To keep them, including when the app starts at login:
+
+```sh
+defaults write local.windowborder thickness -float 0.8
+defaults write local.windowborder rate -float 4
+defaults write local.windowborder skipApps -array ChatGPT Notes
+```
+
+Remove one with e.g. `defaults delete local.windowborder skipApps`. A value
+that's out of range is ignored and the default is used. App names are the ones
+macOS shows in the menu bar.
 
 ## Choosing your own colors (optional)
 
@@ -76,7 +109,7 @@ Keys are the app names as macOS reports them; values are hex colors. Then pick
   size, drawing a rounded-rect stroke in the app's color.
 - Each overlay is ordered just above its target window, so the borders layer the
   same way your windows do.
-- A light timer (~20 Hz) keeps the outlines following moves and resizes.
+- A light timer (2 checks per second, `kChecksPerSecond`) keeps the outlines following moves and resizes.
 
 ## Limitations
 
